@@ -71,6 +71,12 @@ textarea{width:100%;min-height:84px;padding:10px;border:1px solid var(--line);bo
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:flex;gap:14px;align-items:center;max-width:calc(100vw - 32px);z-index:9}
 #toast[hidden]{display:none}
 #toast button{background:none;border:1px solid currentColor;border-radius:8px;min-height:36px;padding:0 10px;cursor:pointer}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.del{margin-top:10px;min-height:44px;padding:0 12px;border:1px solid var(--warn);color:var(--warn);border-radius:10px;background:none;cursor:pointer;font-size:14px}
+.confirm{margin-top:10px;padding:12px;border:1px solid var(--warn);border-radius:12px}
+.confirm p{margin:0 0 10px;font-weight:600}
+.confirm .yes{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--warn);color:#fff;font-weight:600;cursor:pointer}
+.confirm .no{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:none;cursor:pointer}
 .reset{margin-top:10px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:none;cursor:pointer;font-size:14px}
 #toast{font-size:15px;padding:12px 16px;bottom:max(20px,env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:no-preference){
@@ -139,6 +145,7 @@ const https=u=>typeof u==='string'&&u.startsWith('https://');
 let leads=[],view='today',q='',db=null,loaded=false,pending=false,undo=null,holdUntil=0,flashId=null,popTab=null;
 const TABNAME=Object.fromEntries(TABS);
 const open=new Set(),chain={};
+let confirmDel=null;
 try{view=localStorage.getItem('crmView')||'today'}catch(e){}
 if(!TABS.some(t=>t[0]===view))view='today';
 
@@ -158,7 +165,7 @@ async function load(quiet){
   if(!quiet&&!loaded)$('#state').textContent='Loading leads…';
   try{
     const j=await api({action:'list'});
-    leads=(j.leads||[]).map(v=>Object.assign({},v,{id:String(v.id),status:STATUS[v.status]?v.status:'new'}));
+    leads=(j.leads||[]).filter(v=>v.status!=='deleted').map(v=>Object.assign({},v,{id:String(v.id),status:STATUS[v.status]?v.status:'new'}));
     loaded=true;$('#state').textContent='';
     if(j.imported)toast(j.imported+' new lead'+(j.imported>1?'s':'')+' added');
     render();
@@ -168,7 +175,8 @@ async function load(quiet){
 }
 function save(id,patch){
   const l=leads.find(x=>x.id===id);
-  if(l){Object.keys(patch).forEach(k=>{if(patch[k]===null)delete l[k];else l[k]=patch[k]});render()}
+  if(l&&patch.status==='deleted'){leads=leads.filter(x=>x.id!==id);open.delete(id);render()}
+  else if(l){Object.keys(patch).forEach(k=>{if(patch[k]===null)delete l[k];else l[k]=patch[k]});render()}
   const p=(chain[id]||Promise.resolve()).then(()=>api({action:'update',id,patch})).catch(e=>{toast('Not saved ('+e.message+'). Reloading…');load(true)});
   chain[id]=p;return p;
 }
@@ -178,7 +186,7 @@ function toast(msg,withUndo){
   if(withUndo){const b=document.createElement('button');b.type='button';b.textContent='Undo';b.onclick=doUndo;t.appendChild(b)}
   t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true},8000);
 }
-function doUndo(){if(!undo)return;flashId=undo.id;setTimeout(()=>{flashId=null},900);save(undo.id,undo.prev);undo=null;toast('Undone')}
+function doUndo(){if(!undo)return;if(undo.restore&&!leads.some(x=>x.id===undo.id))leads.push(undo.restore);flashId=undo.id;setTimeout(()=>{flashId=null},900);save(undo.id,undo.prev);undo=null;toast('Undone')}
 function fly(node,status,leaves){
   const tabs=$('#tabs'),btn=tabs.querySelector('[data-v="'+status+'"]');
   if(!btn||!node.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return false;
@@ -243,7 +251,10 @@ function card(l){
    +(l.offer||l.opener?'<div class="offer">'+(l.offer?'<b>Offer</b><p>'+esc(l.offer)+'</p>':'')+(l.opener?'<b>Opener</b><p class="op">'+esc(l.opener)+'</p>':'')+'</div>':'')
    +'<div class="st" role="group" aria-label="Call outcome">'+['no_answer','callback','interested','not_interested'].map(k=>'<button type="button" data-act="status" data-s="'+k+'" class="'+(l.status===k?'on':'')+'">'+STATUS[k]+'</button>').join('')+'</div>'
    +(l.status==='callback'?'<label class="cb">Call back on <input type="date" data-act="cbdate" value="'+esc(l.callbackDate||'')+'"><span>'+esc(fmt(l.callbackDate))+'</span></label>':'')
-   +'<div class="more"'+(o?'':' hidden')+'>'+finds+(l.address?'<h3>Address</h3><div>'+esc(l.address)+'</div>':'')+'<div class="links">'+links+'</div><h3>Notes</h3><textarea data-act="notes" aria-label="Notes for '+esc(l.name)+'">'+esc(l.notes||'')+'</textarea><p class="hist">'+hist+'</p>'+(l.status!=='new'?'<button type="button" class="reset" data-act="reset">Clicked by mistake? Reset to New</button>':'')+'</div>'
+   +'<div class="more"'+(o?'':' hidden')+'>'+finds+(l.address?'<h3>Address</h3><div>'+esc(l.address)+'</div>':'')+'<div class="links">'+links+'</div><h3>Notes</h3><textarea data-act="notes" aria-label="Notes for '+esc(l.name)+'">'+esc(l.notes||'')+'</textarea><p class="hist">'+hist+'</p>'+(confirmDel===l.id
+     ?'<div class="confirm" role="alertdialog" aria-label="Confirm delete"><p>Delete '+esc(l.name||'this lead')+'?</p><div class="row2"><button type="button" class="yes" data-act="delyes">Yes, delete</button><button type="button" class="no" data-act="delno">Cancel</button></div></div>'
+     :'<div class="row2">'+(l.status!=='new'?'<button type="button" class="reset" data-act="reset">Clicked by mistake? Reset to New</button>':'')+'<button type="button" class="del" data-act="del">Delete lead</button></div>')
+   +'</div>'
    +'</article>';
 }
 function busy(){const a=document.activeElement;return a&&$('#list').contains(a)&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT')}
@@ -285,6 +296,17 @@ $('#list').addEventListener('click',e=>{
     if(s==='callback'&&!l.callbackDate){const d=new Date();d.setDate(d.getDate()+1);patch.callbackDate=iso(d)}
     const cb=s==='callback'?' on '+fmt(patch.callbackDate||l.callbackDate):'';
     change(node,l,patch,(l.name||'Lead')+': '+STATUS[s]+cb);
+  }
+  if(el.dataset.act==='del'){confirmDel=id;render();return}
+  if(el.dataset.act==='delno'){confirmDel=null;render();return}
+  if(el.dataset.act==='delyes'){
+    confirmDel=null;
+    undo={id,prev:{status:l.status},restore:Object.assign({},l)};
+    node.classList.add('leaving');holdUntil=Date.now()+350;
+    try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}
+    save(id,{status:'deleted'});
+    toast((l.name||'Lead')+' deleted',true);
+    return;
   }
   if(el.dataset.act==='reset'){
     change(node,l,{status:'new',callbackDate:null,attempts:Math.max(0,(l.attempts||0)-1)},(l.name||'Lead')+': reset to New');
