@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lead Caller CRM</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#b8f5d0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Leads">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a plain working tool for someone with a phone in hand; fast, no decoration
+   IDEA: a dialer's call sheet: one queue, one big call button per lead
+   PICTURE: the queue itself, directly under a count of who to call today
+   COLOUR and TYPE: black and white plus one mint field; Space Grotesk for figures and names, Inter for text
+   LAYOUT: sticky header with the count, filters and search; one column of lead cards, max 760px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#111111,#f2f2f2);--mute:light-dark(#5c5c5c,#a6a6a6);--line:light-dark(#e3e3e3,#272727);--card:light-dark(#ffffff,#141414);--mint:#b8f5d0;--mintInk:#0a3a20;--warn:light-dark(#b42318,#ff8f80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.hero{background:var(--mint);color:var(--mintInk);padding:18px max(5vw,16px) 16px}
+.hero .in,.bar .in,main{max-width:760px;margin:0 auto}
+.hero .in{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.big{font:700 clamp(40px,9vw,56px)/1 "Space Grotesk",sans-serif}
+.hero p{margin:0;font-weight:500}
+.hero small{display:block;font-size:14px;opacity:.8;width:100%}
+.bar{padding:10px max(5vw,16px)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.tabs button{flex:none;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer;font-size:14px;white-space:nowrap}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs b{font-weight:600;margin-left:4px}
+#q{width:100%;min-height:44px;margin-top:6px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+main{padding:14px max(5vw,16px) 120px}
+#state{color:var(--mute);margin:4px 0 12px;min-height:1em}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:28px 18px;text-align:center;color:var(--mute)}
+.lead{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.lead.overdue{border-color:var(--warn)}
+.lead.s-not_interested{opacity:.6}
+.lh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:left;background:none;border:0;padding:0;cursor:pointer}
+.nm{font:600 19px/1.25 "Space Grotesk",sans-serif}
+.chip{align-self:start;font-size:13px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.s-callback .chip{background:var(--mint);color:var(--mintInk);border-color:var(--mint)}
+.s-interested .chip{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.overdue .chip{border-color:var(--warn);color:var(--warn);background:none}
+.meta{grid-column:1/-1;color:var(--mute);font-size:14px}
+.callrow{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.call{display:inline-flex;align-items:center;justify-content:center;min-height:52px;min-width:120px;padding:0 22px;border-radius:12px;background:var(--ink);color:var(--bg);text-decoration:none;font:700 18px "Space Grotesk",sans-serif;border:0;cursor:pointer}
+.num{font:600 20px "Space Grotesk",sans-serif;white-space:nowrap;user-select:all}
+.none{color:var(--mute);margin:10px 0 0}
+.offer{margin-top:12px;padding:10px 12px;border-left:4px solid var(--mint);background:light-dark(#f4fdf7,#10201a);border-radius:0 10px 10px 0}
+.offer b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.offer p{margin:0 0 6px}.offer .op{font-style:italic}
+.st{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.st button{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:none;cursor:pointer;font-size:14px}
+.st button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cb{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;flex-wrap:wrap}
+.cb input{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+.more{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.more h3{font-size:13px;color:var(--mute);font-weight:600;margin:8px 0 4px}
+.more ul{margin:0;padding-left:20px}
+.links{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.links a{color:var(--ink)}
+textarea{width:100%;min-height:84px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px;resize:vertical}
+.hist{font-size:13px;color:var(--mute);margin:8px 0 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:flex;gap:14px;align-items:center;max-width:calc(100vw - 32px);z-index:9}
+#toast[hidden]{display:none}
+#toast button{background:none;border:1px solid currentColor;border-radius:8px;min-height:36px;padding:0 10px;cursor:pointer}
+.reset{margin-top:10px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:none;cursor:pointer;font-size:14px}
+#toast{font-size:15px;padding:12px 16px;bottom:max(20px,env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:no-preference){
+.lead.leaving{animation:out .35s ease forwards;pointer-events:none}
+@keyframes out{to{opacity:0;transform:translateX(48px)}}
+.lead.flash{animation:fl .8s ease}
+@keyframes fl{0%{box-shadow:0 0 0 3px var(--mint)}100%{box-shadow:0 0 0 0 transparent}}
+#toast{animation:up .2s ease}
+@keyframes up{from{opacity:0;transform:translate(-50%,10px)}}}
+@media (prefers-reduced-motion:no-preference){
+.tabs button.pop{animation:pop .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.18);background:var(--mint);color:var(--mintInk);border-color:var(--mint)}100%{transform:scale(1)}}}
+@media (prefers-reduced-motion:reduce){.lead.leaving{opacity:.3}}
+#setup{max-width:520px;margin:0 auto;padding:40px max(5vw,16px)}
+#setup h1{font:700 32px/1.1 "Space Grotesk",sans-serif;margin:0 0 8px}
+#setup label{display:block;margin-top:16px;font-weight:600;font-size:14px}
+#setup input{width:100%;min-height:44px;margin-top:6px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+.btns{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btn{min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border-color:var(--line)}
+#sMsg{color:var(--warn);min-height:1.5em;margin-top:12px}
+.copy{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:none;cursor:pointer;font-size:14px}
+.foot{text-align:center;margin-top:28px}
+.foot button{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:44px;font-size:14px}
+</style></head><body>
+<section id="setup" hidden>
+  <h1>Connect your lead database</h1>
+  <p>Paste the two values Claude gave you. They are saved only on this device.</p>
+  <form id="setupForm">
+    <label for="sUrl">Web app URL</label>
+    <input id="sUrl" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
+    <label for="sKey">Key</label>
+    <input id="sKey" type="password" autocomplete="off">
+    <div class="btns"><button class="btn" type="submit">Connect</button><button class="btn ghost" type="button" id="cancelSetup">Cancel</button></div>
+    <p id="sMsg" role="status"></p>
+  </form>
+</section>
+<div id="app">
+<div class="top">
+  <div class="hero"><div class="in"><span class="big" id="due">0</span><p>to call today</p><small id="date"></small></div></div>
+  <div class="bar"><div class="in">
+    <div class="tabs" id="tabs" role="toolbar" aria-label="Filter leads"></div>
+    <input id="q" type="search" placeholder="Search name, phone, city, niche" aria-label="Search leads">
+  </div></div>
+</div>
+<main>
+  <p id="state">Loading leads…</p>
+  <div id="list"></div>
+  <div class="foot"><button type="button" id="openSetup">Connection settings</button></div>
+</main>
+</div>
+<div id="toast" hidden role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STATUS={new:'New',no_answer:'No answer',callback:'Call back',interested:'Interested',not_interested:'Not interested'};
+const TABS=[['today','Today'],['new','New'],['callback','Call back'],['interested','Interested'],['no_answer','No answer'],['not_interested','Not interested'],['all','All']];
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const iso=d=>{const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+const today=()=>iso(new Date());
+const fmt=s=>{if(!s)return '';const p=String(s).slice(0,10).split('-').map(Number);if(p.length<3||p.some(isNaN))return '';const dt=new Date(p[0],p[1]-1,p[2]);return DAYS[dt.getDay()]+' '+p[2]+' '+MONTHS[p[1]-1]+' '+p[0]};
+const fmtTs=s=>s?fmt(iso(new Date(s))):'';
+const https=u=>typeof u==='string'&&u.startsWith('https://');
+let leads=[],view='today',q='',db=null,loaded=false,pending=false,undo=null,holdUntil=0,flashId=null,popTab=null;
+const TABNAME=Object.fromEntries(TABS);
+const open=new Set(),chain={};
+try{view=localStorage.getItem('crmView')||'today'}catch(e){}
+if(!TABS.some(t=>t[0]===view))view='today';
+
+let cfg=null;
+try{cfg=JSON.parse(localStorage.getItem('crmCfg')||'null')}catch(e){cfg=null}
+async function api(body){
+  const r=await fetch(cfg.url,{method:'POST',body:JSON.stringify(Object.assign({key:cfg.key},body))});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=await r.json();
+  if(j.error)throw new Error(j.error);
+  return j;
+}
+let loading=false;
+async function load(quiet){
+  if(!cfg||loading)return;
+  loading=true;
+  if(!quiet&&!loaded)$('#state').textContent='Loading leads…';
+  try{
+    const j=await api({action:'list'});
+    leads=(j.leads||[]).map(v=>Object.assign({},v,{id:String(v.id),status:STATUS[v.status]?v.status:'new'}));
+    loaded=true;$('#state').textContent='';
+    if(j.imported)toast(j.imported+' new lead'+(j.imported>1?'s':'')+' added');
+    render();
+  }catch(e){
+    $('#state').textContent=(e.message==='unauthorized'?'Wrong key. Tap Connection settings below.':'Cannot reach the database ('+e.message+'). Check your connection.');
+  }finally{loading=false}
+}
+function save(id,patch){
+  const l=leads.find(x=>x.id===id);
+  if(l){Object.keys(patch).forEach(k=>{if(patch[k]===null)delete l[k];else l[k]=patch[k]});render()}
+  const p=(chain[id]||Promise.resolve()).then(()=>api({action:'update',id,patch})).catch(e=>{toast('Not saved ('+e.message+'). Reloading…');load(true)});
+  chain[id]=p;return p;
+}
+function toast(msg,withUndo){
+  const t=$('#toast');t.textContent='';
+  const s=document.createElement('span');s.textContent=msg;t.appendChild(s);
+  if(withUndo){const b=document.createElement('button');b.type='button';b.textContent='Undo';b.onclick=doUndo;t.appendChild(b)}
+  t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true},8000);
+}
+function doUndo(){if(!undo)return;flashId=undo.id;setTimeout(()=>{flashId=null},900);save(undo.id,undo.prev);undo=null;toast('Undone')}
+function fly(node,status,leaves){
+  const tabs=$('#tabs'),btn=tabs.querySelector('[data-v="'+status+'"]');
+  if(!btn||!node.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return false;
+  tabs.scrollLeft=btn.offsetLeft-tabs.clientWidth/2+btn.offsetWidth/2;
+  const a=node.getBoundingClientRect(),b=btn.getBoundingClientRect();
+  const g=node.cloneNode(true);
+  g.classList.remove('flash','leaving');
+  Object.assign(g.style,{position:'fixed',left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px',margin:'0',zIndex:'20',pointerEvents:'none',transformOrigin:'center center',boxShadow:'0 14px 34px rgba(0,0,0,.3)'});
+  document.body.appendChild(g);
+  const dx=(b.left+b.width/2)-(a.left+a.width/2),dy=(b.top+b.height/2)-(a.top+a.height/2),s=Math.max(.06,b.width/a.width);
+  const an=g.animate([
+    {transform:'translate(0,0) scale(1)',opacity:1},
+    {transform:'translate('+dx*.25+'px,'+(dy*.25-24)+'px) scale(.6)',opacity:1,offset:.4},
+    {transform:'translate('+dx+'px,'+dy+'px) scale('+s+')',opacity:.1}
+  ],{duration:650,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'});
+  an.onfinish=()=>g.remove();setTimeout(()=>g.remove(),1200);
+  if(leaves){
+    node.style.visibility='hidden';node.style.overflow='hidden';
+    node.animate([
+      {height:a.height+'px',paddingTop:'14px',paddingBottom:'14px',marginBottom:'12px',borderWidth:'1px'},
+      {height:'0px',paddingTop:'0px',paddingBottom:'0px',marginBottom:'0px',borderWidth:'0px'}
+    ],{duration:420,delay:180,easing:'ease',fill:'forwards'});
+  }
+  return true;
+}
+function change(node,l,patch,msg){
+  undo={id:l.id,prev:{status:l.status,lastCalled:l.lastCalled??null,attempts:l.attempts||0,callbackDate:l.callbackDate??null}};
+  const after=Object.assign({},l,patch),leaves=!matches(after,view,today());
+  let flew=false;
+  try{flew=fly(node,after.status,leaves)}catch(x){flew=false}
+  if(flew){holdUntil=Date.now()+700;popTab=after.status;setTimeout(()=>{popTab=null},1400);if(!leaves){flashId=l.id;setTimeout(()=>{flashId=null},1600)}}
+  else if(leaves){node.classList.add('leaving');holdUntil=Date.now()+350}
+  else{flashId=l.id;setTimeout(()=>{flashId=null},900)}
+  try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}
+  save(l.id,patch);
+  toast(msg+(leaves?' · moved to '+(TABNAME[after.status]||after.status):''),true);
+}
+function inToday(l,t){return l.status==='new'||l.status==='no_answer'||(l.status==='callback'&&(!l.callbackDate||l.callbackDate<=t))}
+function matches(l,v,t){return v==='all'?true:v==='today'?inToday(l,t):l.status===v}
+function filtered(){
+  const t=today();
+  const r=leads.filter(l=>{
+    if(q){const h=[l.name,l.phone,l.city,l.niche,l.category,l.address].join(' ').toLowerCase();if(!h.includes(q))return false}
+    return matches(l,view,t);
+  });
+  const rank=l=>l.status==='callback'?(l.callbackDate&&l.callbackDate<t?0:1):l.status==='new'?2:l.status==='no_answer'?3:l.status==='interested'?4:5;
+  return r.sort((a,b)=>rank(a)-rank(b)||String(a.callbackDate||a.lastCalled||'').localeCompare(String(b.callbackDate||b.lastCalled||''))||String(a.name||'').localeCompare(String(b.name||'')));
+}
+function card(l){
+  const t=today(),o=open.has(l.id);
+  const overdue=l.status==='callback'&&l.callbackDate&&l.callbackDate<t;
+  const tel=l.phoneIntl||String(l.phone||'').replace(/[^\d+]/g,'');
+  const rating=l.rating!=null&&l.rating!==''?'★ '+l.rating+(l.reviews!=null&&l.reviews!==''?' ('+l.reviews+' reviews)':''):'';
+  const meta=[l.category,rating,l.city].filter(Boolean).map(esc).join(' · ');
+  const chip=esc(STATUS[l.status]||l.status)+(l.status==='callback'&&l.callbackDate?' · '+esc(fmt(l.callbackDate)):'')+(overdue?' · overdue':'');
+  const finds=Array.isArray(l.findings)&&l.findings.length?'<h3>What I found</h3><ul>'+l.findings.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>':'';
+  const links=[https(l.website)?'<a href="'+esc(l.website)+'" target="_blank" rel="noopener">Website</a>':'',https(l.mapsUrl)?'<a href="'+esc(l.mapsUrl)+'" target="_blank" rel="noopener">Google Maps</a>':''].filter(Boolean).join('');
+  const hist=['Added '+(fmtTs(l.createdAt)||'—'),'Calls logged: '+(l.attempts||0),l.lastCalled?'Last call: '+fmtTs(l.lastCalled):''].filter(Boolean).map(esc).join(' · ');
+  return '<article class="lead s-'+esc(l.status)+(overdue?' overdue':'')+(l.id===flashId?' flash':'')+'" data-id="'+esc(l.id)+'">'
+   +'<button class="lh" type="button" data-act="toggle" aria-expanded="'+o+'"><span class="nm">'+esc(l.name||'Unnamed')+'</span><span class="chip">'+chip+'</span><span class="meta">'+meta+'</span></button>'
+   +(l.phone?'<div class="callrow"><a class="call" href="tel:'+esc(tel)+'">Call</a><span class="num">'+esc(l.phone)+'</span><button type="button" class="copy" data-act="copy">Copy</button></div>':'<p class="none">No phone number</p>')
+   +(l.offer||l.opener?'<div class="offer">'+(l.offer?'<b>Offer</b><p>'+esc(l.offer)+'</p>':'')+(l.opener?'<b>Opener</b><p class="op">'+esc(l.opener)+'</p>':'')+'</div>':'')
+   +'<div class="st" role="group" aria-label="Call outcome">'+['no_answer','callback','interested','not_interested'].map(k=>'<button type="button" data-act="status" data-s="'+k+'" class="'+(l.status===k?'on':'')+'">'+STATUS[k]+'</button>').join('')+'</div>'
+   +(l.status==='callback'?'<label class="cb">Call back on <input type="date" data-act="cbdate" value="'+esc(l.callbackDate||'')+'"><span>'+esc(fmt(l.callbackDate))+'</span></label>':'')
+   +'<div class="more"'+(o?'':' hidden')+'>'+finds+(l.address?'<h3>Address</h3><div>'+esc(l.address)+'</div>':'')+'<div class="links">'+links+'</div><h3>Notes</h3><textarea data-act="notes" aria-label="Notes for '+esc(l.name)+'">'+esc(l.notes||'')+'</textarea><p class="hist">'+hist+'</p>'+(l.status!=='new'?'<button type="button" class="reset" data-act="reset">Clicked by mistake? Reset to New</button>':'')+'</div>'
+   +'</article>';
+}
+function busy(){const a=document.activeElement;return a&&$('#list').contains(a)&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT')}
+function render(){
+  if(busy()){pending=true;return}
+  const w=holdUntil-Date.now();
+  if(w>0){clearTimeout(render.t);render.t=setTimeout(render,w+10);return}
+  pending=false;
+  const t=today();
+  $('#date').textContent=fmt(t);
+  $('#due').textContent=leads.filter(l=>inToday(l,t)).length;
+  $('#tabs').innerHTML=TABS.map(([k,n])=>'<button type="button" data-v="'+k+'" aria-pressed="'+(view===k)+'"'+(k===popTab?' class="pop"':'')+'>'+n+'<b>'+leads.filter(l=>matches(l,k,t)).length+'</b></button>').join('');
+  const r=filtered();
+  let html;
+  if(!loaded)html='';
+  else if(!leads.length)html='<div class="empty">No leads yet. Ask Claude in your Outreach chat to add some.</div>';
+  else if(!r.length)html='<div class="empty">'+(view==='today'&&!q?'Nothing left to call today.':'No leads match.')+'</div>';
+  else html=r.map(card).join('');
+  $('#list').innerHTML=html;
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;view=b.dataset.v;try{localStorage.setItem('crmView',view)}catch(x){}render()});
+$('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
+$('#list').addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const id=el.closest('.lead').dataset.id,l=leads.find(x=>x.id===id);if(!l)return;
+  if(el.dataset.act==='toggle'){open.has(id)?open.delete(id):open.add(id);render();return}
+  if(el.dataset.act==='copy'){
+    const n=l.phone;
+    const ok=()=>{el.textContent='Copied ✓';setTimeout(()=>{el.textContent='Copy'},2500);toast('Copied '+n)};
+    const fail=()=>toast('Could not copy · press and hold the number to copy it');
+    try{navigator.clipboard.writeText(n).then(ok,fail)}catch(x){fail()}
+    return;
+  }
+  const node=el.closest('.lead');
+  if(el.dataset.act==='status'){
+    const s=el.dataset.s;
+    if(s===l.status)return;
+    const patch={status:s,lastCalled:new Date().toISOString(),attempts:(l.attempts||0)+1};
+    if(s==='callback'&&!l.callbackDate){const d=new Date();d.setDate(d.getDate()+1);patch.callbackDate=iso(d)}
+    const cb=s==='callback'?' on '+fmt(patch.callbackDate||l.callbackDate):'';
+    change(node,l,patch,(l.name||'Lead')+': '+STATUS[s]+cb);
+  }
+  if(el.dataset.act==='reset'){
+    change(node,l,{status:'new',callbackDate:null,attempts:Math.max(0,(l.attempts||0)-1)},(l.name||'Lead')+': reset to New');
+  }
+});
+$('#list').addEventListener('change',e=>{
+  const el=e.target;if(el.dataset.act!=='cbdate')return;
+  const id=el.closest('.lead').dataset.id;save(id,{callbackDate:el.value||null});
+});
+$('#list').addEventListener('focusout',e=>{
+  const el=e.target;
+  if(el.dataset&&el.dataset.act==='notes'){const id=el.closest('.lead').dataset.id,l=leads.find(x=>x.id===id);if(l&&el.value!==(l.notes||''))save(id,{notes:el.value})}
+  setTimeout(()=>{if(pending)render()},0);
+});
+function showSetup(on){
+  $('#setup').hidden=!on;$('#app').hidden=on;
+  if(on&&cfg){$('#sUrl').value=cfg.url||'';$('#sKey').value=cfg.key||''}
+}
+$('#setupForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const url=$('#sUrl').value.trim(),key=$('#sKey').value.trim(),msg=$('#sMsg');
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)){msg.textContent='That does not look like an Apps Script web app URL (it should end in /exec).';return}
+  if(!key){msg.textContent='Enter the key.';return}
+  msg.textContent='Checking…';
+  const old=cfg;cfg={url,key};
+  try{await api({action:'list'});try{localStorage.setItem('crmCfg',JSON.stringify(cfg))}catch(x){}msg.textContent='';showSetup(false);loaded=false;load()}
+  catch(err){cfg=old;msg.textContent=err.message==='unauthorized'?'The key is wrong.':'Could not connect ('+err.message+').'}
+});
+$('#openSetup').addEventListener('click',()=>showSetup(true));
+$('#cancelSetup').addEventListener('click',()=>{if(cfg)showSetup(false)});
+render();
+if(!cfg)showSetup(true);else load();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load(true)});
+setInterval(()=>{if(document.visibilityState==='visible'&&!busy())load(true)},60000);
+}
+</script>
+</body></html>
