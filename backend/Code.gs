@@ -11,6 +11,12 @@ const COLS = ['id','name','phone','phoneIntl','category','city','niche','address
 const CALL_FIELDS = ['status','callbackDate','notes','attempts','lastCalled'];
 const NUMS = ['rating','reviews','attempts'];
 
+/** Run this once from the editor to grant access and format the sheet. */
+function setup() {
+  sheet_();
+  Logger.log('Folder: ' + DriveApp.getFolderById(FOLDER_ID).getName());
+}
+
 function doPost(e) {
   let body;
   try { body = JSON.parse(e.postData.contents); } catch (err) { return out_({ error: 'bad_request' }); }
@@ -31,7 +37,7 @@ function doPost(e) {
       const cur = rowToObj_(sh.getRange(row, 1, 1, COLS.length).getValues()[0]);
       const patch = body.patch || {};
       CALL_FIELDS.forEach(function (c) { if (c in patch) cur[c] = patch[c]; });
-      sh.getRange(row, 1, 1, COLS.length).setValues([objToRow_(cur)]);
+      writeRow_(sh, row, cur);
       return out_({ ok: true, lead: toOut_(cur) });
     }
     return out_({ error: 'unknown_action' });
@@ -66,6 +72,20 @@ function readAll_(sh) {
     .filter(function (o) { return o.id !== ''; });
 }
 
+// Every cell is written as plain text so Sheets never turns phones or dates into numbers.
+function writeRow_(sh, row, o) {
+  const r = sh.getRange(row, 1, 1, COLS.length);
+  r.setNumberFormat('@');
+  r.setValues([objToRow_(o)]);
+}
+
+/** Maintenance: removes all lead rows (header stays). Run from the editor only when asked. */
+function clearLeads() {
+  const sh = sheet_();
+  const n = sh.getLastRow();
+  if (n > 1) sh.deleteRows(2, n - 1);
+}
+
 function rowToObj_(r) {
   const o = {};
   COLS.forEach(function (c, j) { o[c] = r[j]; });
@@ -86,7 +106,8 @@ function toOut_(o) {
   COLS.forEach(function (c) {
     let v = o[c];
     if (v === '' || v === null || v === undefined) return;
-    if (v instanceof Date) v = v.toISOString();
+    if (v instanceof Date) v = c === 'callbackDate' ? Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd') : v.toISOString();
+    if (c === 'phoneIntl' && typeof v === 'number') v = '+' + v;
     if (NUMS.indexOf(c) >= 0) { const n = Number(v); if (!isNaN(n)) v = n; }
     if (c === 'findings') { try { v = JSON.parse(v); } catch (err) { v = [String(v)]; } }
     x[c] = v;
@@ -116,13 +137,13 @@ function importPending_(sh) {
       if (ex) {
         // Existing lead: update research fields, never the call history.
         COLS.forEach(function (c) { if (c in l && CALL_FIELDS.indexOf(c) < 0 && c !== 'id') ex[c] = l[c]; });
-        sh.getRange(ex._row, 1, 1, COLS.length).setValues([objToRow_(ex)]);
+        writeRow_(sh, ex._row, ex);
       } else {
         const o = { status: 'new', attempts: 0, createdAt: new Date().toISOString() };
         Object.keys(l).forEach(function (k) { o[k] = l[k]; });
         o.id = id;
-        sh.appendRow(objToRow_(o));
-        o._row = sh.getLastRow();
+        o._row = sh.getLastRow() + 1;
+        writeRow_(sh, o._row, o);
         byId[id] = o;
         added++;
       }
