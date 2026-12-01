@@ -7,9 +7,9 @@
 const KEY = '__KEY__';
 const SHEET_ID = '1z9vxNZf8eLmWo6oKTgLK-8f2u_LyFsVY0PJbb2VJ8ns';
 const FOLDER_ID = '1XPaXC8HB3Kv6QDFj1gn7HCrjgptCJo0i';
-const COLS = ['id','name','phone','phoneIntl','category','city','niche','address','rating','reviews','website','mapsUrl','status','callbackDate','notes','attempts','lastCalled','createdAt','offer','opener','findings','source'];
+const COLS = ['id','name','phone','phoneIntl','category','city','niche','address','rating','reviews','website','mapsUrl','status','callbackDate','notes','attempts','lastCalled','createdAt','offer','opener','findings','source','owners','ownerSource','mapsRank','aiMentions'];
 const CALL_FIELDS = ['status','callbackDate','notes','attempts','lastCalled'];
-const NUMS = ['rating','reviews','attempts'];
+const NUMS = ['rating','reviews','attempts','mapsRank'];
 
 /** Run this once from the editor to grant access and format the sheet. */
 function setup() {
@@ -61,6 +61,8 @@ function sheet_() {
     sh.setFrozenRows(1);
     props.setProperty('formatted', '1');
   }
+  const head = sh.getRange(1, 1, 1, COLS.length);
+  if (head.getValues()[0].join('|') !== COLS.join('|')) head.setNumberFormat('@').setValues([COLS]).setFontWeight('bold');
   return sh;
 }
 

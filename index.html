@@ -49,6 +49,7 @@ main{padding:14px max(5vw,16px) 120px}
 .s-interested .chip{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .overdue .chip{border-color:var(--warn);color:var(--warn);background:none}
 .meta{grid-column:1/-1;color:var(--mute);font-size:14px}
+.own{grid-column:1/-1;font-size:15px;font-weight:600;margin-top:2px}
 .callrow{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
 .call{display:inline-flex;align-items:center;justify-content:center;min-height:52px;min-width:120px;padding:0 22px;border-radius:12px;background:var(--ink);color:var(--bg);text-decoration:none;font:700 18px "Space Grotesk",sans-serif;border:0;cursor:pointer}
 .num{font:600 20px "Space Grotesk",sans-serif;white-space:nowrap;user-select:all}
@@ -229,7 +230,7 @@ function matches(l,v,t){return v==='all'?true:v==='today'?inToday(l,t):l.status=
 function filtered(){
   const t=today();
   const r=leads.filter(l=>{
-    if(q){const h=[l.name,l.phone,l.city,l.niche,l.category,l.address].join(' ').toLowerCase();if(!h.includes(q))return false}
+    if(q){const h=[l.name,l.phone,l.city,l.niche,l.category,l.address,l.owners].join(' ').toLowerCase();if(!h.includes(q))return false}
     return matches(l,view,t);
   });
   const rank=l=>l.status==='callback'?(l.callbackDate&&l.callbackDate<t?0:1):l.status==='new'?2:l.status==='no_answer'?3:l.status==='interested'?4:5;
@@ -242,11 +243,11 @@ function card(l){
   const rating=l.rating!=null&&l.rating!==''?'★ '+l.rating+(l.reviews!=null&&l.reviews!==''?' ('+l.reviews+' reviews)':''):'';
   const meta=[l.category,rating,l.city].filter(Boolean).map(esc).join(' · ');
   const chip=esc(STATUS[l.status]||l.status)+(l.status==='callback'&&l.callbackDate?' · '+esc(fmt(l.callbackDate)):'')+(overdue?' · overdue':'');
-  const finds=Array.isArray(l.findings)&&l.findings.length?'<h3>What I found</h3><ul>'+l.findings.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>':'';
+  const finds=(Array.isArray(l.findings)&&l.findings.length?'<h3>What I found</h3><ul>'+l.findings.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>':'')+(l.ownerSource?'<h3>Owner source</h3><div>'+esc(l.ownerSource)+'</div>':'');
   const links=[https(l.website)?'<a href="'+esc(l.website)+'" target="_blank" rel="noopener">Website</a>':'',https(l.mapsUrl)?'<a href="'+esc(l.mapsUrl)+'" target="_blank" rel="noopener">Google Maps</a>':''].filter(Boolean).join('');
   const hist=['Added '+(fmtTs(l.createdAt)||'—'),'Calls logged: '+(l.attempts||0),l.lastCalled?'Last call: '+fmtTs(l.lastCalled):''].filter(Boolean).map(esc).join(' · ');
   return '<article class="lead s-'+esc(l.status)+(overdue?' overdue':'')+(l.id===flashId?' flash':'')+'" data-id="'+esc(l.id)+'">'
-   +'<button class="lh" type="button" data-act="toggle" aria-expanded="'+o+'"><span class="nm">'+esc(l.name||'Unnamed')+'</span><span class="chip">'+chip+'</span><span class="meta">'+meta+'</span></button>'
+   +'<button class="lh" type="button" data-act="toggle" aria-expanded="'+o+'"><span class="nm">'+esc(l.name||'Unnamed')+'</span><span class="chip">'+chip+'</span><span class="meta">'+meta+'</span>'+(l.owners?'<span class="own">Owner: '+esc(l.owners)+'</span>':'')+'</button>'
    +(l.phone?'<div class="callrow"><a class="call" href="tel:'+esc(tel)+'">Call</a><span class="num">'+esc(l.phone)+'</span><button type="button" class="copy" data-act="copy">Copy</button></div>':'<p class="none">No phone number</p>')
    +(l.offer||l.opener?'<div class="offer">'+(l.offer?'<b>Offer</b><p>'+esc(l.offer)+'</p>':'')+(l.opener?'<b>Opener</b><p class="op">'+esc(l.opener)+'</p>':'')+'</div>':'')
    +'<div class="st" role="group" aria-label="Call outcome">'+['no_answer','callback','interested','not_interested'].map(k=>'<button type="button" data-act="status" data-s="'+k+'" class="'+(l.status===k?'on':'')+'">'+STATUS[k]+'</button>').join('')+'</div>'
