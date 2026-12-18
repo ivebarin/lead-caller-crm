@@ -305,15 +305,20 @@ async function syncLooms(){
   const vt=cfg&&(cfg.vt||cfg.key);
   if(!vt||syncing)return;
   const by={};
-  leads.forEach(l=>{if(!l.loomUrl||!l.loomSentAt||l.loomViewedAt)return;let u;try{u=new URL(l.loomUrl)}catch(e){return}
+  leads.forEach(l=>{if(!l.loomUrl||!l.loomSentAt)return;let u;try{u=new URL(l.loomUrl)}catch(e){return}
     const m=u.pathname.match(/^\/v\/([a-z0-9-]+)\/?$/i);if(!m||!VIDEO_HOSTS.includes(u.host))return;
     (by[u.origin]=by[u.origin]||[]).push([l.id,m[1].toLowerCase()])});
   syncing=true;
-  try{for(const o of Object.keys(by)){
-    const r=await fetch(o+'/api/seen?s='+by[o].map(x=>x[1]).join(','),{headers:{Authorization:'Bearer '+vt}});
+  try{for(const o of Object.keys(by))for(let i=0;i<by[o].length;i+=100){const part=by[o].slice(i,i+100);
+    const r=await fetch(o+'/api/seen?s='+part.map(x=>x[1]).join(','),{headers:{Authorization:'Bearer '+vt}});
     if(!r.ok){if(r.status===401&&cfg.vt)toast('Video stats code is wrong · check Connection settings');continue}
     const j=await r.json();
-    by[o].forEach(([id,slug])=>{const s=j.seen&&j.seen[slug],l=leads.find(x=>x.id===id);if(s&&s.first&&l&&!l.loomViewedAt){save(id,{loomViewedAt:s.first});toast((l.name||'A lead')+' opened your Loom 👀')}});
+    part.forEach(([id,slug])=>{const s=j.seen&&j.seen[slug],l=leads.find(x=>x.id===id);if(!s||!l)return;
+      // Viewer's one-tap reply under the video. A newer manual change in the CRM wins.
+      if(s.reply&&REPLY[s.reply]&&l.loomReply!==s.reply&&(!l.loomReplyAt||s.replyAt>l.loomReplyAt)){
+        save(id,{loomReply:s.reply,loomReplyAt:s.replyAt,loomViewedAt:l.loomViewedAt||s.first||s.replyAt});
+        toast((l.name||'A lead')+' replied: '+REPLY[s.reply]);return}
+      if(s.first&&!l.loomViewedAt){save(id,{loomViewedAt:s.first});toast((l.name||'A lead')+' opened your Loom 👀')}});
   }}catch(e){}finally{syncing=false}
 }
 let cfg=null;
