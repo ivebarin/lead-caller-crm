@@ -149,7 +149,7 @@ textarea{width:100%;min-height:84px;padding:10px;border:1px solid var(--line);bo
     <input id="sUrl" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
     <label for="sKey">Key</label>
     <input id="sKey" type="password" autocomplete="off">
-    <label for="sVt">Video stats code (optional)</label>
+    <label for="sVt">Video stats code (optional, not needed: the CRM key works)</label>
     <input id="sVt" type="password" autocomplete="off" placeholder="From the Pregledi page of your video tool">
     <div class="btns"><button class="btn" type="submit">Connect</button><button class="btn ghost" type="button" id="cancelSetup">Cancel</button></div>
     <p id="sMsg" role="status"></p>
@@ -302,15 +302,16 @@ function statsHtml(){
 const VIDEO_HOSTS=['video.barinmarketing.com','barin-video.ive-a50.workers.dev','127.0.0.1:8787','localhost:8787'];
 let syncing=false;
 async function syncLooms(){
-  if(!cfg||!cfg.vt||syncing)return;
+  const vt=cfg&&(cfg.vt||cfg.key);
+  if(!vt||syncing)return;
   const by={};
   leads.forEach(l=>{if(!l.loomUrl||!l.loomSentAt||l.loomViewedAt)return;let u;try{u=new URL(l.loomUrl)}catch(e){return}
     const m=u.pathname.match(/^\/v\/([a-z0-9-]+)\/?$/i);if(!m||!VIDEO_HOSTS.includes(u.host))return;
     (by[u.origin]=by[u.origin]||[]).push([l.id,m[1].toLowerCase()])});
   syncing=true;
   try{for(const o of Object.keys(by)){
-    const r=await fetch(o+'/api/seen?s='+by[o].map(x=>x[1]).join(','),{headers:{Authorization:'Bearer '+cfg.vt}});
-    if(!r.ok){if(r.status===401)toast('Video stats code is wrong · check Connection settings');continue}
+    const r=await fetch(o+'/api/seen?s='+by[o].map(x=>x[1]).join(','),{headers:{Authorization:'Bearer '+vt}});
+    if(!r.ok){if(r.status===401&&cfg.vt)toast('Video stats code is wrong · check Connection settings');continue}
     const j=await r.json();
     by[o].forEach(([id,slug])=>{const s=j.seen&&j.seen[slug],l=leads.find(x=>x.id===id);if(s&&s.first&&l&&!l.loomViewedAt){save(id,{loomViewedAt:s.first});toast((l.name||'A lead')+' opened your Loom 👀')}});
   }}catch(e){}finally{syncing=false}
