@@ -64,6 +64,12 @@ function sheet_() {
   const ss = SpreadsheetApp.openById(SHEET_ID);
   let sh = ss.getSheetByName('Leads');
   if (!sh) { sh = ss.getSheets()[0]; sh.setName('Leads'); }
+  // New columns (sales steps) need room: a range past the last column throws.
+  const maxC = sh.getMaxColumns();
+  if (maxC < COLS.length) {
+    sh.insertColumnsAfter(maxC, COLS.length - maxC);
+    sh.getRange(1, maxC + 1, sh.getMaxRows(), COLS.length - maxC).setNumberFormat('@');
+  }
   const props = PropertiesService.getScriptProperties();
   if (!props.getProperty('formatted')) {
     sh.getRange(1, 1, sh.getMaxRows(), COLS.length).setNumberFormat('@');
