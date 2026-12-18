@@ -20,6 +20,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#111111,#f2f2f2);--mute:light-dark(#5c5c5c,#a6a6a6);--line:light-dark(#e3e3e3,#272727);--card:light-dark(#ffffff,#141414);--mint:#b8f5d0;--mintInk:#0a3a20;--warn:light-dark(#b42318,#ff8f80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 button,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
@@ -36,6 +37,11 @@ button,input,textarea{font:inherit;color:inherit}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tabs b{font-weight:600;margin-left:4px}
 #q{width:100%;min-height:44px;margin-top:6px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+.find{display:flex;gap:8px;margin-top:6px}
+.find{flex-wrap:wrap}
+.find #q{flex:1 1 100%;margin-top:0}
+#niche,#stage{flex:1 1 0;min-height:44px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;font:inherit;font-size:16px;text-overflow:ellipsis;cursor:pointer}
+#niche.on,#stage.on{border-color:var(--ink);font-weight:600}
 main{padding:14px max(5vw,16px) 120px}
 #state{color:var(--mute);margin:4px 0 12px;min-height:1em}
 .empty{border:1px dashed var(--line);border-radius:14px;padding:28px 18px;text-align:center;color:var(--mute)}
@@ -100,6 +106,38 @@ textarea{width:100%;min-height:84px;padding:10px;border:1px solid var(--line);bo
 .btn.ghost{background:none;color:var(--ink);border-color:var(--line)}
 #sMsg{color:var(--warn);min-height:1.5em;margin-top:12px}
 .copy{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:none;cursor:pointer;font-size:14px}
+.hero .in{position:relative}
+.hb{margin-left:auto;min-height:40px;padding:0 14px;border:1.5px solid var(--mintInk);border-radius:999px;background:none;color:var(--mintInk);font-weight:600;cursor:pointer}
+.hb[aria-pressed=true]{background:var(--mintInk);color:var(--mint)}
+.sl{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.sl b{color:var(--ink);font-weight:600}
+.steps{display:grid;gap:8px;margin-top:4px}
+.step{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 10px;align-items:start;padding:10px 0;border-bottom:1px dashed var(--line)}
+.step:last-child{border-bottom:0}
+.step>b{font:600 15px "Space Grotesk",sans-serif;padding-top:9px}
+.step .sx{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.step .sx+.sx{margin-top:6px}
+.step .when{font-size:14px}
+.step input{flex:1 1 180px;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+.sb{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:none;cursor:pointer;font-size:14px;white-space:nowrap}
+.sb.go{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.sb[aria-pressed=true]{background:var(--mint);color:var(--mintInk);border-color:var(--mint);font-weight:600}
+.sb.neg[aria-pressed=true]{background:var(--warn);color:#fff;border-color:var(--warn)}
+.sb.x{border:0;color:var(--mute);text-decoration:underline;padding:0 4px}
+.addr{font-weight:600;word-break:break-all}
+.stats .per{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+.stats .per button{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer;font-size:14px}
+.stats .per button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.blk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.blk h2{font:600 17px "Space Grotesk",sans-serif;margin:0 0 10px}
+.blk .why{font-size:13px;color:var(--mute);margin:8px 0 0}
+.fr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;margin-top:8px}
+.fr span{font-size:15px}.fr.sub span{padding-left:14px;color:var(--mute)}
+.fr strong{font:700 22px "Space Grotesk",sans-serif;text-align:right}.fr.sub strong{font-size:18px}
+.fr em{font-style:normal;font-size:13px;color:var(--mute);margin-left:6px;font-family:Inter,sans-serif;font-weight:500}
+.fr i{grid-column:1/-1;height:8px;border-radius:99px;background:light-dark(#eeeeee,#242424);overflow:hidden}
+.fr i::after{content:"";display:block;height:100%;width:var(--w);background:var(--mint)}
+.fr.neg i::after{background:var(--warn)}
 .foot{text-align:center;margin-top:28px}
 .foot button{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:44px;font-size:14px}
 </style></head><body>
@@ -111,16 +149,19 @@ textarea{width:100%;min-height:84px;padding:10px;border:1px solid var(--line);bo
     <input id="sUrl" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
     <label for="sKey">Key</label>
     <input id="sKey" type="password" autocomplete="off">
+    <label for="sVt">Video stats code (optional)</label>
+    <input id="sVt" type="password" autocomplete="off" placeholder="From the Pregledi page of your video tool">
     <div class="btns"><button class="btn" type="submit">Connect</button><button class="btn ghost" type="button" id="cancelSetup">Cancel</button></div>
     <p id="sMsg" role="status"></p>
   </form>
 </section>
 <div id="app">
 <div class="top">
-  <div class="hero"><div class="in"><span class="big" id="due">0</span><p>to call today</p><small id="date"></small></div></div>
+  <div class="hero"><div class="in"><span class="big" id="due">0</span><p id="dueLbl">to call today</p><button type="button" class="hb" id="statsBtn" aria-pressed="false">Numbers</button><small id="date"></small></div></div>
   <div class="bar"><div class="in">
     <div class="tabs" id="tabs" role="toolbar" aria-label="Filter leads"></div>
-    <input id="q" type="search" placeholder="Search name, phone, city, niche" aria-label="Search leads">
+    <div class="find"><select id="niche" aria-label="Filter by niche"><option value="">All niches</option></select><select id="stage" aria-label="Filter by sales step"></select>
+    <input id="q" type="search" placeholder="Search leads" aria-label="Search name, phone, city, niche"></div>
   </div></div>
 </div>
 <main>
@@ -150,6 +191,130 @@ let confirmDel=null;
 try{view=localStorage.getItem('crmView')||'today'}catch(e){}
 if(!TABS.some(t=>t[0]===view))view='today';
 
+// Niche filter: '' = all niches, '-' = leads without a niche, else the niche in lower case.
+let niche='';
+try{niche=localStorage.getItem('crmNiche')||''}catch(e){}
+const nicheKey=l=>String(l.niche||'').trim().replace(/\s+/g,' ').toLowerCase()||'-';
+const nicheLabel=k=>k==='-'?'No niche':k.charAt(0).toUpperCase()+k.slice(1);
+const inNiche=l=>!niche||nicheKey(l)===niche;
+function renderNiches(){
+  if(!loaded)return;
+  const n={};leads.forEach(l=>{const k=nicheKey(l);n[k]=(n[k]||0)+1});
+  if(niche&&!n[niche])n[niche]=0;
+  const keys=Object.keys(n).sort((a,b)=>(a==='-')-(b==='-')||a.localeCompare(b));
+  const html='<option value="">All niches ('+leads.length+')</option>'+keys.map(k=>'<option value="'+esc(k)+'">'+esc(nicheLabel(k))+' ('+n[k]+')</option>').join('');
+  const el=$('#niche');
+  if(renderNiches.h!==html){el.innerHTML=html;renderNiches.h=html}
+  el.value=niche;el.classList.toggle('on',!!niche);
+}
+// ---- Sales steps: email -> reply, Loom -> viewed -> reply, meeting, client. Each step is a timestamp on the lead.
+const REPLY={positive:'Positive',negative:'Negative',bounced:'Bounced'};
+const STAGES=[['','All sales steps'],['email_todo','Email to send'],['email_wait','Emailed, no reply'],['email_pos','Email reply: positive'],['email_neg','Email reply: negative'],['bounced','Email bounced'],['loom_unseen','Loom sent, not viewed'],['loom_wait','Loom viewed, no reply'],['loom_pos','Loom reply: positive'],['loom_neg','Loom reply: negative'],['meeting','Meeting booked'],['won','Client'],['no_email','No email address']];
+const STAGEF={
+  email_todo:l=>!!l.email&&!l.emailSentAt,email_wait:l=>!!l.emailSentAt&&!l.emailReply,email_pos:l=>l.emailReply==='positive',email_neg:l=>l.emailReply==='negative',bounced:l=>l.emailReply==='bounced',
+  loom_unseen:l=>!!l.loomSentAt&&!l.loomViewedAt,loom_wait:l=>!!l.loomViewedAt&&!l.loomReply,loom_pos:l=>l.loomReply==='positive',loom_neg:l=>l.loomReply==='negative',
+  meeting:l=>!!l.meetingAt,won:l=>!!l.wonAt,no_email:l=>!l.email};
+let stage='',statsOn=false,period='week';
+try{stage=localStorage.getItem('crmStage')||'';period=localStorage.getItem('crmPeriod')||'week'}catch(e){}
+if(!STAGEF[stage])stage='';
+const inStage=l=>!stage||STAGEF[stage](l);
+function renderStages(){
+  if(!loaded)return;
+  const base=leads.filter(inNiche);
+  const html=STAGES.map(([k,n])=>'<option value="'+k+'">'+esc(n)+' ('+(k?base.filter(STAGEF[k]).length:base.length)+')</option>').join('');
+  const el=$('#stage');
+  if(renderStages.h!==html){el.innerHTML=html;renderStages.h=html}
+  el.value=stage;el.classList.toggle('on',!!stage);
+}
+function salesLine(l){
+  const p=[];
+  if(l.wonAt)p.push('<b>Client</b>');else if(l.meetingAt)p.push('<b>Meeting booked</b>');
+  if(l.loomSentAt)p.push('Loom '+(l.loomReply?'reply: <b>'+REPLY[l.loomReply]+'</b>':l.loomViewedAt?'viewed':'sent'));
+  if(l.emailSentAt)p.push('Email '+(l.emailReply?(l.emailReply==='bounced'?'<b>bounced</b>':'reply: <b>'+REPLY[l.emailReply]+'</b>'):'sent '+esc(fmtShort(l.emailSentAt))));
+  else if(l.email)p.push('Email not sent');
+  return p.length?'<span class="sl">'+p.join(' · ')+'</span>':'';
+}
+const lastScript=()=>{try{return localStorage.getItem('crmScript')||''}catch(e){return ''}};
+const fmtShort=s=>{if(!s)return '';const d=new Date(s);return isNaN(d)?'':DAYS[d.getDay()].slice(0,3)+' '+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3)};
+const btn=(k,label,cls,pressed,v)=>'<button type="button" class="sb'+(cls?' '+cls:'')+'" data-act="step" data-k="'+k+'"'+(v?' data-v="'+v+'"':'')+(pressed!=null?' aria-pressed="'+!!pressed+'"':'')+'>'+label+'</button>';
+function stepsHtml(l){
+  const em=l.email
+    ?'<div class="sx"><span class="addr">'+esc(l.email)+'</span><button type="button" class="copy" data-act="copymail">Copy</button></div>'
+    :'<div class="sx"><input type="email" data-act="email" placeholder="Add email address" aria-label="Email address"></div>';
+  const emState=l.emailSentAt
+    ?'<div class="sx"><span class="when">Sent '+esc(fmtShort(l.emailSentAt))+(l.emailScript?' · '+esc(l.emailScript):'')+'</span>'+btn('emailUnsent','Not sent','x')+'</div>'
+     +'<div class="sx">'+btn('emailReply','Reply +','',l.emailReply==='positive','positive')+btn('emailReply','Reply −','neg',l.emailReply==='negative','negative')+btn('emailReply','Bounced','neg',l.emailReply==='bounced','bounced')+'</div>'
+    :'<div class="sx"><input type="text" data-act="escript" value="'+esc(l.emailScript||lastScript())+'" placeholder="Script (optional)" aria-label="Email script">'+btn('emailSent','Mark email sent','go')+'</div>';
+  const loom=l.loomSentAt
+    ?'<div class="sx"><span class="when">Sent '+esc(fmtShort(l.loomSentAt))+'</span>'+(https(l.loomUrl)?'<a href="'+esc(l.loomUrl)+'" target="_blank" rel="noopener">Open</a>':'')+btn('loomUnsent','Not sent','x')+'</div>'
+     +'<div class="sx">'+btn('loomViewed',l.loomViewedAt?'Viewed '+esc(fmtShort(l.loomViewedAt)):'Viewed','',!!l.loomViewedAt)+btn('loomReply','Reply +','',l.loomReply==='positive','positive')+btn('loomReply','Reply −','neg',l.loomReply==='negative','negative')+'</div>'
+    :'<div class="sx"><input type="url" data-act="loomurl" value="'+esc(l.loomUrl||'')+'" placeholder="Paste Loom link (optional)" aria-label="Loom link">'+btn('loomSent','Mark Loom sent','go')+'</div>';
+  return '<h3>Sales steps</h3><div class="steps">'
+   +'<div class="step"><b>Email</b><div>'+em+emState+'</div></div>'
+   +'<div class="step"><b>Loom</b><div>'+loom+'</div></div>'
+   +'<div class="step"><b>Meeting</b><div class="sx">'+(l.meetingAt?'<span class="when">Booked '+esc(fmtShort(l.meetingAt))+'</span>'+btn('meeting','Not booked','x'):btn('meeting','Meeting booked'))+'</div></div>'
+   +'<div class="step"><b>Client</b><div class="sx">'+(l.wonAt?'<span class="when">Won '+esc(fmtShort(l.wonAt))+' 🎉</span>'+btn('won','Not a client','x'):btn('won','Became a client'))+'</div></div>'
+   +'</div>';
+}
+function stepPatch(l,k,v,node){
+  const now=new Date().toISOString();
+  if(k==='emailSent'){const inp=node.querySelector('[data-act=escript]');const sc=(inp&&inp.value.trim())||l.emailScript||null;if(sc)try{localStorage.setItem('crmScript',sc)}catch(x){}return [{emailSentAt:now,emailScript:sc},'Email marked sent']}
+  if(k==='emailUnsent')return [{emailSentAt:null,emailReply:null,emailReplyAt:null},'Email marked not sent'];
+  if(k==='emailReply')return l.emailReply===v?[{emailReply:null,emailReplyAt:null},'Email reply cleared']:[{emailReply:v,emailReplyAt:now},'Email: '+REPLY[v]];
+  if(k==='loomSent'){const inp=node.querySelector('[data-act=loomurl]');const u=inp?inp.value.trim():'';if(u&&!/^https:\/\//.test(u)){toast('The Loom link must start with https://');return null}return [{loomSentAt:now,loomUrl:u||l.loomUrl||null},'Loom marked sent']}
+  if(k==='loomUnsent')return [{loomSentAt:null,loomViewedAt:null,loomReply:null,loomReplyAt:null},'Loom marked not sent'];
+  if(k==='loomViewed')return [{loomViewedAt:l.loomViewedAt?null:now},l.loomViewedAt?'Loom: not viewed':'Loom viewed'];
+  if(k==='loomReply')return l.loomReply===v?[{loomReply:null,loomReplyAt:null},'Loom reply cleared']:[{loomReply:v,loomReplyAt:now,loomViewedAt:l.loomViewedAt||now},'Loom: '+REPLY[v]];
+  if(k==='meeting')return [{meetingAt:l.meetingAt?null:now},l.meetingAt?'Meeting removed':'Meeting booked'];
+  if(k==='won')return [{wonAt:l.wonAt?null:now},l.wonAt?'Client removed':'New client 🎉'];
+  return null;
+}
+// ---- Numbers: each block counts the leads whose step STARTED in the period, so rates stay honest.
+function periodStart(){
+  const d=new Date();d.setHours(0,0,0,0);
+  if(period==='week'){d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+  if(period==='month'){d.setDate(1);return d}
+  if(period==='30'){d.setDate(d.getDate()-29);return d}
+  return null;
+}
+function statsHtml(){
+  const st=periodStart(),L=leads.filter(inNiche);
+  const inP=ts=>{if(!ts)return false;if(!st)return true;const d=new Date(ts);return !isNaN(d)&&d>=st};
+  const pct=(a,b)=>b?Math.round(a/b*100):0;
+  const row=(label,n,of,cls)=>'<div class="fr'+(cls?' '+cls:'')+'"><span>'+label+'</span><strong>'+n+(of!=null?'<em>'+pct(n,of)+'%</em>':'')+'</strong><i style="--w:'+(of!=null?pct(n,of):100)+'%"></i></div>';
+  const E=L.filter(l=>inP(l.emailSentAt)),eR=E.filter(l=>l.emailReply==='positive'||l.emailReply==='negative');
+  const V=L.filter(l=>inP(l.loomSentAt)),vV=V.filter(l=>l.loomViewedAt),vR=V.filter(l=>l.loomReply);
+  const C=L.filter(l=>inP(l.lastCalled));
+  const per=[['week','This week'],['month','This month'],['30','Last 30 days'],['all','All time']];
+  return '<section class="stats" aria-label="Sales numbers"><div class="per" role="toolbar" aria-label="Period">'+per.map(([k,n])=>'<button type="button" data-p="'+k+'" aria-pressed="'+(period===k)+'">'+n+'</button>').join('')+'</div>'
+   +'<div class="blk"><h2>Cold email</h2>'+row('Emails sent',E.length)+row('Got a reply',eR.length,E.length)
+     +row('Positive',E.filter(l=>l.emailReply==='positive').length,E.length,'sub')+row('Negative',E.filter(l=>l.emailReply==='negative').length,E.length,'sub neg')
+     +row('Bounced (wrong address)',E.filter(l=>l.emailReply==='bounced').length,E.length,'sub neg')+row('Still waiting',E.filter(l=>!l.emailReply).length,E.length,'sub')+'</div>'
+   +'<div class="blk"><h2>Loom videos</h2>'+row('Looms sent',V.length)+row('Viewed',vV.length,V.length)+row('Got a reply',vR.length,V.length)
+     +row('Positive',V.filter(l=>l.loomReply==='positive').length,V.length,'sub')+row('Negative',V.filter(l=>l.loomReply==='negative').length,V.length,'sub neg')+'</div>'
+   +'<div class="blk"><h2>Calls</h2>'+row('Leads called',C.length)+row('Interested',C.filter(l=>l.status==='interested').length,C.length)
+     +row('Call back',C.filter(l=>l.status==='callback').length,C.length,'sub')+row('Not interested',C.filter(l=>l.status==='not_interested').length,C.length,'sub neg')
+     +'<p class="why">Counted by the date of the last call, because the app keeps only the last call per lead. Total calls logged: '+C.reduce((a,l)=>a+(Number(l.attempts)||0),0)+'.</p></div>'
+   +'<div class="blk"><h2>Results</h2>'+row('Meetings booked',L.filter(l=>inP(l.meetingAt)).length)+row('New clients',L.filter(l=>inP(l.wonAt)).length)+'</div>'
+   +'<p class="why">Email and Loom rates are out of what was sent in this period'+(niche?' · '+esc(nicheLabel(niche)):'')+'. A reply counts only when you tap it on the lead.</p></section>';
+}
+// ---- Loom views from our own video tool (read-only stats code). Only these hosts ever get the code.
+const VIDEO_HOSTS=['video.barinmarketing.com','barin-video.ive-a50.workers.dev','127.0.0.1:8787','localhost:8787'];
+let syncing=false;
+async function syncLooms(){
+  if(!cfg||!cfg.vt||syncing)return;
+  const by={};
+  leads.forEach(l=>{if(!l.loomUrl||!l.loomSentAt||l.loomViewedAt)return;let u;try{u=new URL(l.loomUrl)}catch(e){return}
+    const m=u.pathname.match(/^\/v\/([a-z0-9-]+)\/?$/i);if(!m||!VIDEO_HOSTS.includes(u.host))return;
+    (by[u.origin]=by[u.origin]||[]).push([l.id,m[1].toLowerCase()])});
+  syncing=true;
+  try{for(const o of Object.keys(by)){
+    const r=await fetch(o+'/api/seen?s='+by[o].map(x=>x[1]).join(','),{headers:{Authorization:'Bearer '+cfg.vt}});
+    if(!r.ok){if(r.status===401)toast('Video stats code is wrong · check Connection settings');continue}
+    const j=await r.json();
+    by[o].forEach(([id,slug])=>{const s=j.seen&&j.seen[slug],l=leads.find(x=>x.id===id);if(s&&s.first&&l&&!l.loomViewedAt){save(id,{loomViewedAt:s.first});toast((l.name||'A lead')+' opened your Loom 👀')}});
+  }}catch(e){}finally{syncing=false}
+}
 let cfg=null;
 try{cfg=JSON.parse(localStorage.getItem('crmCfg')||'null')}catch(e){cfg=null}
 async function api(body){
@@ -170,15 +335,17 @@ async function load(quiet){
     loaded=true;$('#state').textContent='';
     if(j.imported)toast(j.imported+' new lead'+(j.imported>1?'s':'')+' added');
     render();
+    syncLooms();
   }catch(e){
     $('#state').textContent=(e.message==='unauthorized'?'Wrong key. Tap Connection settings below.':'Cannot reach the database ('+e.message+'). Check your connection.');
   }finally{loading=false}
 }
-function save(id,patch){
+// quiet: keep the page as it is, so a tap on a button right after typing in a field is not lost.
+function save(id,patch,quiet){
   const l=leads.find(x=>x.id===id);
   if(l&&patch.status==='deleted'){leads=leads.filter(x=>x.id!==id);open.delete(id);render()}
-  else if(l){Object.keys(patch).forEach(k=>{if(patch[k]===null)delete l[k];else l[k]=patch[k]});render()}
-  const p=(chain[id]||Promise.resolve()).then(()=>api({action:'update',id,patch})).catch(e=>{toast('Not saved ('+e.message+'). Reloading…');load(true)});
+  else if(l){Object.keys(patch).forEach(k=>{if(patch[k]===null)delete l[k];else l[k]=patch[k]});if(quiet){clearTimeout(save.t);save.t=setTimeout(render,400)}else render()}
+  const p=(chain[id]||Promise.resolve()).then(()=>api({action:'update',id,patch})).catch(e=>{toast(e.message==='already_sent'?'This email was already marked sent (other device?). Reloading…':'Not saved ('+e.message+'). Reloading…');load(true)});
   chain[id]=p;return p;
 }
 function toast(msg,withUndo){
@@ -230,7 +397,8 @@ function matches(l,v,t){return v==='all'?true:v==='today'?inToday(l,t):l.status=
 function filtered(){
   const t=today();
   const r=leads.filter(l=>{
-    if(q){const h=[l.name,l.phone,l.city,l.niche,l.category,l.address,l.owners].join(' ').toLowerCase();if(!h.includes(q))return false}
+    if(!inNiche(l)||!inStage(l))return false;
+    if(q){const h=[l.name,l.phone,l.city,l.niche,l.category,l.address,l.owners,l.email].join(' ').toLowerCase();if(!h.includes(q))return false}
     return matches(l,view,t);
   });
   const rank=l=>l.status==='callback'?(l.callbackDate&&l.callbackDate<t?0:1):l.status==='new'?2:l.status==='no_answer'?3:l.status==='interested'?4:5;
@@ -247,12 +415,12 @@ function card(l){
   const links=[https(l.website)?'<a href="'+esc(l.website)+'" target="_blank" rel="noopener">Website</a>':'',https(l.mapsUrl)?'<a href="'+esc(l.mapsUrl)+'" target="_blank" rel="noopener">Google Maps</a>':''].filter(Boolean).join('');
   const hist=['Added '+(fmtTs(l.createdAt)||'—'),'Calls logged: '+(l.attempts||0),l.lastCalled?'Last call: '+fmtTs(l.lastCalled):''].filter(Boolean).map(esc).join(' · ');
   return '<article class="lead s-'+esc(l.status)+(overdue?' overdue':'')+(l.id===flashId?' flash':'')+'" data-id="'+esc(l.id)+'">'
-   +'<button class="lh" type="button" data-act="toggle" aria-expanded="'+o+'"><span class="nm">'+esc(l.name||'Unnamed')+'</span><span class="chip">'+chip+'</span><span class="meta">'+meta+'</span>'+(l.owners?'<span class="own">Owner: '+esc(l.owners)+'</span>':'')+'</button>'
+   +'<button class="lh" type="button" data-act="toggle" aria-expanded="'+o+'"><span class="nm">'+esc(l.name||'Unnamed')+'</span><span class="chip">'+chip+'</span><span class="meta">'+meta+'</span>'+(l.owners?'<span class="own">Owner: '+esc(l.owners)+'</span>':'')+salesLine(l)+'</button>'
    +(l.phone?'<div class="callrow"><a class="call" href="tel:'+esc(tel)+'">Call</a><span class="num">'+esc(l.phone)+'</span><button type="button" class="copy" data-act="copy">Copy</button></div>':'<p class="none">No phone number</p>')
    +(l.offer||l.opener?'<div class="offer">'+(l.offer?'<b>Offer</b><p>'+esc(l.offer)+'</p>':'')+(l.opener?'<b>Opener</b><p class="op">'+esc(l.opener)+'</p>':'')+'</div>':'')
    +'<div class="st" role="group" aria-label="Call outcome">'+['no_answer','callback','interested','not_interested'].map(k=>'<button type="button" data-act="status" data-s="'+k+'" class="'+(l.status===k?'on':'')+'">'+STATUS[k]+'</button>').join('')+'</div>'
    +(l.status==='callback'?'<label class="cb">Call back on <input type="date" data-act="cbdate" value="'+esc(l.callbackDate||'')+'"><span>'+esc(fmt(l.callbackDate))+'</span></label>':'')
-   +'<div class="more"'+(o?'':' hidden')+'>'+finds+(l.address?'<h3>Address</h3><div>'+esc(l.address)+'</div>':'')+'<div class="links">'+links+'</div><h3>Notes</h3><textarea data-act="notes" aria-label="Notes for '+esc(l.name)+'">'+esc(l.notes||'')+'</textarea><p class="hist">'+hist+'</p>'+(confirmDel===l.id
+   +'<div class="more"'+(o?'':' hidden')+'>'+finds+(l.address?'<h3>Address</h3><div>'+esc(l.address)+'</div>':'')+'<div class="links">'+links+'</div>'+stepsHtml(l)+'<h3>Notes</h3><textarea data-act="notes" aria-label="Notes for '+esc(l.name)+'">'+esc(l.notes||'')+'</textarea><p class="hist">'+hist+'</p>'+(confirmDel===l.id
      ?'<div class="confirm" role="alertdialog" aria-label="Confirm delete"><p>Delete '+esc(l.name||'this lead')+'?</p><div class="row2"><button type="button" class="yes" data-act="delyes">Yes, delete</button><button type="button" class="no" data-act="delno">Cancel</button></div></div>'
      :'<div class="row2">'+(l.status!=='new'?'<button type="button" class="reset" data-act="reset">Clicked by mistake? Reset to New</button>':'')+'<button type="button" class="del" data-act="del">Delete lead</button></div>')
    +'</div>'
@@ -266,21 +434,42 @@ function render(){
   pending=false;
   const t=today();
   $('#date').textContent=fmt(t);
-  $('#due').textContent=leads.filter(l=>inToday(l,t)).length;
-  $('#tabs').innerHTML=TABS.map(([k,n])=>'<button type="button" data-v="'+k+'" aria-pressed="'+(view===k)+'"'+(k===popTab?' class="pop"':'')+'>'+n+'<b>'+leads.filter(l=>matches(l,k,t)).length+'</b></button>').join('');
+  $('#due').textContent=leads.filter(l=>inNiche(l)&&inToday(l,t)).length;
+  $('#dueLbl').textContent='to call today'+(niche?' · '+nicheLabel(niche):'');
+  renderNiches();renderStages();
+  $('#statsBtn').setAttribute('aria-pressed',statsOn);$('#statsBtn').textContent=statsOn?'Back to leads':'Numbers';
+  $('#tabs').hidden=$('#stage').hidden=$('#q').hidden=statsOn;
+  $('#tabs').innerHTML=TABS.map(([k,n])=>'<button type="button" data-v="'+k+'" aria-pressed="'+(view===k)+'"'+(k===popTab?' class="pop"':'')+'>'+n+'<b>'+leads.filter(l=>inNiche(l)&&inStage(l)&&matches(l,k,t)).length+'</b></button>').join('');
   const r=filtered();
   let html;
   if(!loaded)html='';
+  else if(statsOn)html=statsHtml();
   else if(!leads.length)html='<div class="empty">No leads yet. Ask Claude in your Outreach chat to add some.</div>';
-  else if(!r.length)html='<div class="empty">'+(view==='today'&&!q?'Nothing left to call today.':'No leads match.')+'</div>';
+  else if(!r.length)html='<div class="empty">'+(view==='today'&&!q?'Nothing left to call today'+(niche?' in '+esc(nicheLabel(niche)):'')+(stage?' · '+esc(STAGES.find(x=>x[0]===stage)[1]):'')+'.':'No leads match'+(niche?' in '+esc(nicheLabel(niche)):'')+(stage?' · '+esc(STAGES.find(x=>x[0]===stage)[1])+'. Try the All tab.':'.'))+'</div>';
   else html=r.map(card).join('');
   $('#list').innerHTML=html;
 }
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;view=b.dataset.v;try{localStorage.setItem('crmView',view)}catch(x){}render()});
+$('#niche').addEventListener('change',e=>{niche=e.target.value;try{localStorage.setItem('crmNiche',niche)}catch(x){}render()});
+$('#stage').addEventListener('change',e=>{stage=e.target.value;try{localStorage.setItem('crmStage',stage)}catch(x){}render()});
+$('#statsBtn').addEventListener('click',()=>{statsOn=!statsOn;render();scrollTo(0,0)});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('.per button');if(!b)return;period=b.dataset.p;try{localStorage.setItem('crmPeriod',period)}catch(x){}render()});
 $('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
 $('#list').addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   const id=el.closest('.lead').dataset.id,l=leads.find(x=>x.id===id);if(!l)return;
+  if(el.dataset.act==='step'){
+    const node=el.closest('.lead'),r=stepPatch(l,el.dataset.k,el.dataset.v,node);if(!r)return;
+    undo={id,prev:Object.fromEntries(Object.keys(r[0]).map(k=>[k,l[k]??null]))};
+    flashId=id;setTimeout(()=>{flashId=null},900);
+    try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}
+    save(id,r[0]);toast((l.name||'Lead')+': '+r[1],true);return;
+  }
+  if(el.dataset.act==='copymail'){
+    const ok=()=>{el.textContent='Copied ✓';setTimeout(()=>{el.textContent='Copy'},2500);toast('Copied '+l.email)};
+    try{navigator.clipboard.writeText(l.email).then(ok,()=>toast('Could not copy'))}catch(x){toast('Could not copy')}
+    return;
+  }
   if(el.dataset.act==='toggle'){open.has(id)?open.delete(id):open.add(id);render();return}
   if(el.dataset.act==='copy'){
     const n=l.phone;
@@ -314,25 +503,27 @@ $('#list').addEventListener('click',e=>{
   }
 });
 $('#list').addEventListener('change',e=>{
-  const el=e.target;if(el.dataset.act!=='cbdate')return;
-  const id=el.closest('.lead').dataset.id;save(id,{callbackDate:el.value||null});
+  const el=e.target,id=el.closest('.lead')&&el.closest('.lead').dataset.id;if(!id)return;
+  if(el.dataset.act==='cbdate')save(id,{callbackDate:el.value||null});
+  if(el.dataset.act==='email'){const v=el.value.trim();if(v&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){toast('That does not look like an email address');return}if(v)save(id,{email:v,emailSource:'typed in the app'},true)}
+  if(el.dataset.act==='escript'){const v=el.value.trim();save(id,{emailScript:v||null},true);if(v)try{localStorage.setItem('crmScript',v)}catch(x){}}
 });
 $('#list').addEventListener('focusout',e=>{
   const el=e.target;
   if(el.dataset&&el.dataset.act==='notes'){const id=el.closest('.lead').dataset.id,l=leads.find(x=>x.id===id);if(l&&el.value!==(l.notes||''))save(id,{notes:el.value})}
-  setTimeout(()=>{if(pending)render()},0);
+  setTimeout(()=>{if(pending&&!busy())render()},400);
 });
 function showSetup(on){
   $('#setup').hidden=!on;$('#app').hidden=on;
-  if(on&&cfg){$('#sUrl').value=cfg.url||'';$('#sKey').value=cfg.key||''}
+  if(on&&cfg){$('#sUrl').value=cfg.url||'';$('#sKey').value=cfg.key||'';$('#sVt').value=cfg.vt||''}
 }
 $('#setupForm').addEventListener('submit',async e=>{
   e.preventDefault();
-  const url=$('#sUrl').value.trim(),key=$('#sKey').value.trim(),msg=$('#sMsg');
+  const url=$('#sUrl').value.trim(),key=$('#sKey').value.trim(),vt=$('#sVt').value.trim(),msg=$('#sMsg');
   if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)){msg.textContent='That does not look like an Apps Script web app URL (it should end in /exec).';return}
   if(!key){msg.textContent='Enter the key.';return}
   msg.textContent='Checking…';
-  const old=cfg;cfg={url,key};
+  const old=cfg;cfg=vt?{url,key,vt}:{url,key};
   try{await api({action:'list'});try{localStorage.setItem('crmCfg',JSON.stringify(cfg))}catch(x){}msg.textContent='';showSetup(false);loaded=false;load()}
   catch(err){cfg=old;msg.textContent=err.message==='unauthorized'?'The key is wrong.':'Could not connect ('+err.message+').'}
 });
