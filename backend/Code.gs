@@ -7,8 +7,16 @@
 const KEY = '__KEY__';
 const SHEET_ID = '1z9vxNZf8eLmWo6oKTgLK-8f2u_LyFsVY0PJbb2VJ8ns';
 const FOLDER_ID = '1XPaXC8HB3Kv6QDFj1gn7HCrjgptCJo0i';
-const COLS = ['id','name','phone','phoneIntl','category','city','niche','address','rating','reviews','website','mapsUrl','status','callbackDate','notes','attempts','lastCalled','createdAt','offer','opener','findings','source','owners','ownerSource','mapsRank','aiMentions'];
+const COLS = ['id','name','phone','phoneIntl','category','city','niche','address','rating','reviews','website','mapsUrl','status','callbackDate','notes','attempts','lastCalled','createdAt','offer','opener','findings','source','owners','ownerSource','mapsRank','aiMentions',
+  'email','emailSource','emailScript','emailSentAt','emailReply','emailReplyAt',
+  'loomUrl','loomSentAt','loomViewedAt','loomReply','loomReplyAt','meetingAt','wonAt'];
 const CALL_FIELDS = ['status','callbackDate','notes','attempts','lastCalled'];
+// Sales steps, set from the app. Replies are 'positive', 'negative' (or 'bounced' for email).
+const SALES_FIELDS = ['email','emailSource','emailScript','emailSentAt','emailReply','emailReplyAt',
+  'loomUrl','loomSentAt','loomViewedAt','loomReply','loomReplyAt','meetingAt','wonAt'];
+// Import files may fill these research fields; every other sales field is history and import never touches it.
+const IMPORT_SALES = ['email','emailSource','emailScript'];
+const KEEP_ON_IMPORT = CALL_FIELDS.concat(SALES_FIELDS.filter(function (c) { return IMPORT_SALES.indexOf(c) < 0; }));
 const NUMS = ['rating','reviews','attempts','mapsRank'];
 
 /** Run this once from the editor to grant access and format the sheet. */
@@ -36,7 +44,9 @@ function doPost(e) {
       const row = cell.getRow();
       const cur = rowToObj_(sh.getRange(row, 1, 1, COLS.length).getValues()[0]);
       const patch = body.patch || {};
-      CALL_FIELDS.forEach(function (c) { if (c in patch) cur[c] = patch[c]; });
+      // Guard against emailing the same lead twice (two devices, double tap): only with force:true.
+      if (patch.emailSentAt && cur.emailSentAt && !body.force) return out_({ error: 'already_sent', lead: toOut_(cur) });
+      CALL_FIELDS.concat(SALES_FIELDS).forEach(function (c) { if (c in patch) cur[c] = patch[c]; });
       writeRow_(sh, row, cur);
       return out_({ ok: true, lead: toOut_(cur) });
     }
@@ -137,12 +147,12 @@ function importPending_(sh) {
       const id = String(l.id);
       const ex = byId[id];
       if (ex) {
-        // Existing lead: update research fields, never the call history.
-        COLS.forEach(function (c) { if (c in l && CALL_FIELDS.indexOf(c) < 0 && c !== 'id') ex[c] = l[c]; });
+        // Existing lead: update research fields, never the call or sales history.
+        COLS.forEach(function (c) { if (c in l && KEEP_ON_IMPORT.indexOf(c) < 0 && c !== 'id') ex[c] = l[c]; });
         writeRow_(sh, ex._row, ex);
       } else {
         const o = { status: 'new', attempts: 0, createdAt: new Date().toISOString() };
-        Object.keys(l).forEach(function (k) { o[k] = l[k]; });
+        Object.keys(l).forEach(function (k) { if (KEEP_ON_IMPORT.indexOf(k) < 0 || CALL_FIELDS.indexOf(k) >= 0) o[k] = l[k]; });
         o.id = id;
         o._row = sh.getLastRow() + 1;
         writeRow_(sh, o._row, o);
